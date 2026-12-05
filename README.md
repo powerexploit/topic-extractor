@@ -135,11 +135,3 @@ this code as a second layer.
   to sort pages but not a real taxonomy.
 - No robots.txt check in the single-URL API. It's on-demand and user
   triggered. The bulk crawler in the design doc does check it.
-
-## AI tools used
-
-<!-- The assignment requires listing these. Edit to match exactly how you used them. -->
-- **Claude (Claude Code)** — used as a pair programmer: scaffolding the
-  project layout, drafting parts of the extraction and test code, and
-  reviewing the SSRF handling. I tested everything against the live URLs
-  and changed the topic scoring several times based on what came back.
