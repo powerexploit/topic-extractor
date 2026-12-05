@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page Topic Crawler</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Page Topic Crawler</h1>
+    <p class="sub">Paste a URL to get its metadata, page type and main topics.</p>
+  </header>
+
+  <form id="form" autocomplete="off">
+    <input id="url" type="url" placeholder="https://example.com/some-article" required maxlength="2048">
+    <button id="go" type="submit">Crawl</button>
+  </form>
+
+  <div class="samples">
+    <span>Try:</span>
+    <button type="button" class="chip" data-url="http://www.amazon.com/Cuisinart-CPT-122-Compact-2-Slice-Toaster/dp/B009GQ034C/ref=sr_1_1?s=kitchen&ie=UTF8&qid=1431620315&sr=1-1&keywords=toaster">Amazon toaster</button>
+    <button type="button" class="chip" data-url="http://blog.rei.com/camp/how-to-introduce-your-indoorsy-friend-to-the-outdoors/">REI blog</button>
+    <button type="button" class="chip" data-url="https://www.cnn.com/2025/09/23/tech/google-study-90-percent-tech-jobs-ai">CNN article</button>
+  </div>
+
+  <div id="loading" class="loading" hidden>
+    <div class="spinner"></div> Fetching and analysing the page&hellip;
+  </div>
+
+  <div id="error" class="card error" hidden></div>
+
+  <section id="result" hidden>
+    <div class="card summary">
+      <div class="row">
+        <span id="status" class="badge"></span>
+        <span id="pagetype" class="badge type"></span>
+        <span id="timing" class="muted"></span>
+      </div>
+      <h2 id="title"></h2>
+      <a id="finalurl" class="url" target="_blank" rel="noopener noreferrer nofollow"></a>
+      <p id="desc"></p>
+      <p id="note" class="note" hidden></p>
+      <div id="categories" class="row"></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Topics</h3>
+        <ol id="topics" class="topics"></ol>
+        <p id="notopics" class="muted" hidden>No topics found.</p>
+      </div>
+
+      <div class="card">
+        <h3>Why this page type</h3>
+        <ul id="signals" class="signals"></ul>
+        <h3>Page stats</h3>
+        <dl id="stats" class="stats"></dl>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Metadata</h3>
+      <table id="meta" class="meta"></table>
+    </div>
+
+    <div class="card">
+      <h3>Headings</h3>
+      <div id="headings"></div>
+    </div>
+
+    <details class="card">
+      <summary>Extracted body text</summary>
+      <pre id="body" class="body"></pre>
+    </details>
+
+    <details class="card">
+      <summary>Raw JSON</summary>
+      <div class="row"><button type="button" id="copy" class="small">Copy</button></div>
+      <pre id="raw" class="raw"></pre>
+    </details>
+  </section>
+
+  <footer>
+    <a href="/docs">API docs</a> &middot;
+    <code>GET /crawl?url=...</code> &middot;
+    <code>POST /crawl</code>
+  </footer>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>
