@@ -18,7 +18,6 @@ A web crawler and API that takes a URL, extracts the page's metadata, classifies
 - [Deployment](#deployment)
 - [Limitations](#limitations)
 - [Design Documents](#design-documents)
-- [AI Tools Used](#ai-tools-used)
 
 ## Features
 
