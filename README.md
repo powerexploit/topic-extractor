@@ -1,137 +1,277 @@
-# Page metadata & topic crawler
+# Page Topic Crawler
 
-Give it a URL, get back the page's metadata (title, description, headings,
-canonical, OG tags, schema.org types, body text...), what kind of page it is
-(product / news article / blog post / ...) and a ranked list of topics.
+A web crawler and API that takes a URL, extracts the page's metadata, classifies the page type and returns a ranked list of relevant topics.
 
-Part 2 and 3 (design for billions of URLs, PoC plan) are in [`docs/`](docs/).
+**Live demo:** `<add Cloud Run URL>`
 
-## Running it
+## Table of Contents
 
-```
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Usage](#usage)
+- [API Reference](#api-reference)
+- [How It Works](#how-it-works)
+- [Results on Test URLs](#results-on-test-urls)
+- [Security](#security)
+- [Deployment](#deployment)
+- [Limitations](#limitations)
+- [Design Documents](#design-documents)
+- [AI Tools Used](#ai-tools-used)
 
-# CLI
-python -m crawler "https://www.cnn.com/2025/09/23/tech/google-study-90-percent-tech-jobs-ai"
-python -m crawler --no-body <url> <url> ...
+## Features
 
-# API
-uvicorn app:app --port 8080
-curl "localhost:8080/crawl?url=https://example.com&body=false"
-curl -X POST localhost:8080/crawl -H 'content-type: application/json' \
-     -d '{"urls": ["https://example.com", "https://www.cnn.com"], "body": false}'
+- **Metadata extraction**: title, meta description, keywords, canonical URL, language, author, publish date, Open Graph, Twitter cards, schema.org (JSON-LD) types, H1–H3 headings, link and image counts
+- **Main content extraction**: strips navigation, footers, scripts and boilerplate to return the main body text
+- **Page type classification**: `product`, `news_article`, `blog_post`, `article`, `homepage`, `other`, with a confidence score and the signals used
+- **Topic extraction**: ranked single words and multi-word phrases, plus broad categories (e.g. *Technology*, *Home & Kitchen*)
+- **Bot-wall detection**: identifies captcha/anti-bot responses and timeouts, and falls back to URL-based topics
+- **SSRF protection**: blocks requests to private, loopback and cloud-metadata addresses, including through redirects
+- **Interfaces**: REST API, web UI and command-line tool
 
-# tests (offline)
-pip install pytest && pytest -q
-```
+## Tech Stack
 
-Open http://localhost:8080 for a small web UI (paste a URL, see topics,
-page type, metadata and headings). Endpoints: `GET /crawl?url=`, `POST /crawl`
-(up to 10 URLs), `GET /healthz`, and `/docs` for the auto-generated OpenAPI page.
-
-## Deploying (GCP Cloud Run)
-
-```
-gcloud run deploy page-crawler --source . --region asia-south1 \
-    --allow-unauthenticated --memory 512Mi --max-instances 3
-```
-
-Cloud Run builds the Dockerfile, gives you an HTTPS URL, and scales to zero
-when idle, so a demo costs basically nothing. `--max-instances` keeps a
-runaway client from turning into a big bill.
-
-Live demo: `<add URL after deploying>`
-
-## How it works
-
-```
-crawler/
-  fetch.py      URL validation + SSRF guard, fetch with limits, manual redirects
-  extract.py    metadata + main-content extraction (BeautifulSoup/lxml)
-  topics.py     page-type classification, topic scoring, broad category
-  stopwords.py  english + "web boilerplate" stopwords
-  core.py       glues it together, handles blocked/timeout pages
-app.py          FastAPI wrapper + security headers
-static/         web UI (plain HTML/CSS/JS, no frameworks or CDNs)
-```
-
-**Extraction.** Standard meta tags, Open Graph, Twitter cards and JSON-LD
-are read straight from the `<head>`. For the body I strip
-script/style/nav/footer and anything whose class looks like boilerplate
-(cookie banners, share buttons, "related stories"), then prefer `<article>`
-or `<main>` and fall back to whichever block has the most paragraph text.
-Simple, but it worked on all the test pages.
-
-**Page type** is a small voting system. Structured data counts the most
-(schema.org `Product`, `NewsArticle`, `BlogPosting`), then weaker hints like
-`/dp/` in the path, a date in the URL, an add-to-cart button, a `blog.`
-subdomain. The response includes which signals fired so the answer can be
-checked.
-
-**Topics** are weighted keyword scoring, not ML. A word in the title counts
-5x, H1 4x, meta description 3x, URL slug 2.5x, sub-headings 2x, body 1x.
-Scores are log-squashed so a long article doesn't drown out its own title.
-Two and three word phrases are counted too, but only if they actually repeat
-in the content, and they get a bonus over single words. Fragments of a
-higher-ranked phrase are dropped, and so is the site's own name (otherwise
-"cnn" is the top topic of every CNN page).
-
-I went with this over an embedding model or an LLM because it's free to
-run, fast (the parsing is a few ms, the network is the slow part), and every
-result can be explained. That matters when the target is billions of pages.
-It's also a baseline to measure anything fancier against. See the design doc
-for where I'd take it next.
-
-## The three test URLs
-
-Saved outputs are in [`samples/`](samples/).
-
-| URL | Result |
+| Component | Technology |
 |---|---|
-| Amazon toaster | `product`, Home & Kitchen. Topics: removable crumb tray, toaster, shade setting, bread, bagel... |
-| CNN article | `news_article`, Technology / Jobs & Careers. Topics: ai, tech, google, worker, google study, job, tech industry, software development... |
-| REI blog | **Timed out.** REI sits behind bot protection: a plain client gets a 403, and a browser user-agent just gets held open until it times out. The crawler reports `status: "timeout"` and still returns `blog_post` / Outdoors & Recreation with topics from the URL slug (indoorsy friend, camp, outdoor). |
+| Language | Python 3.11+ |
+| HTTP client | requests |
+| HTML parsing | BeautifulSoup 4 + lxml |
+| API | FastAPI + Uvicorn |
+| Frontend | Plain HTML/CSS/JavaScript (no external dependencies) |
+| Tests | pytest |
+| Deployment | Docker, Google Cloud Run |
 
-Amazon also sometimes returns a captcha page instead of the product,
-depending on the IP (cloud IPs get it a lot more). That's detected and
-reported as `status: "blocked"`, with the same URL fallback.
+## Project Structure
 
-I didn't try to get around either of these (no captcha solving, TLS
-fingerprint spoofing or proxy rotation). For a real product, the answer is
-crawling with permission or using official feeds and APIs. More on that in
-the design doc.
+```
+page-topic-crawler/
+├── app.py                 # FastAPI app: endpoints, web UI, security headers
+├── crawler/
+│   ├── fetch.py           # URL validation, SSRF guard, HTTP fetching
+│   ├── extract.py         # Metadata and main-content extraction
+│   ├── topics.py          # Page type classification and topic scoring
+│   ├── stopwords.py       # English and web-boilerplate stopwords
+│   ├── core.py            # Pipeline: fetch → extract → classify
+│   └── __main__.py        # Command-line interface
+├── static/                # Web UI (index.html, style.css, app.js)
+├── tests/                 # Offline unit tests
+├── samples/               # Example output for the test URLs
+├── docs/
+│   ├── part2-design.md    # Large-scale system design
+│   └── part3-poc-plan.md  # Proof of concept and release plan
+├── Dockerfile
+└── requirements.txt
+```
 
-## Security notes
+## Getting Started
 
-The service fetches whatever URL it's given, which makes it an SSRF risk by
-default. What's in place:
+### Prerequisites
 
-- only `http`/`https`, no credentials in the URL, only ports 80/443/8080/8443
-- the hostname is resolved and rejected if *any* address is private,
-  loopback, link-local (`169.254.169.254` cloud metadata), reserved or multicast.
-  That also catches tricks like `http://2130706433/` (= 127.0.0.1)
-- redirects are followed manually and every hop is re-checked, so a public URL
-  can't 302 you into the internal network
-- 15 MB response cap, connect/read timeouts, non-HTML content types refused
-- batch endpoint capped at 10 URLs, URL length capped at 2048
-- container runs as a non-root user
-- the web UI only writes crawled text with `textContent` (a crawled page
-  title like `<img onerror=...>` can't run script), and is served with a
-  strict Content-Security-Policy, `X-Frame-Options: DENY` and `nosniff`
+- Python 3.11 or later
+- pip
 
-Known gap: there's a small DNS-rebinding window between my DNS check and the
-connection requests makes. In production the real control should be at the
-network layer (egress proxy or VPC firewall that blocks private ranges), with
-this code as a second layer.
+### Installation
+
+```bash
+git clone https://github.com/<your-username>/page-topic-crawler.git
+cd page-topic-crawler
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### Run the tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+The tests run offline and do not require network access.
+
+## Usage
+
+### Web UI
+
+```bash
+uvicorn app:app --port 8080
+```
+
+Open [http://localhost:8080](http://localhost:8080), enter a URL and click **Crawl**.
+
+### Command line
+
+```bash
+python -m crawler "https://www.cnn.com/2025/09/23/tech/google-study-90-percent-tech-jobs-ai"
+
+# multiple URLs, without body text
+python -m crawler --no-body <url1> <url2>
+```
+
+### API
+
+```bash
+curl "http://localhost:8080/crawl?url=https://example.com&body=false"
+```
+
+## API Reference
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/crawl?url=<url>&body=<bool>` | Crawl a single URL. `body=false` omits the body text. |
+| `POST` | `/crawl` | Crawl up to 10 URLs. Body: `{"urls": ["..."], "body": false}` |
+| `GET` | `/healthz` | Health check |
+| `GET` | `/docs` | Interactive OpenAPI documentation |
+
+### Example response (abridged)
+
+```json
+{
+  "url": "https://www.cnn.com/2025/09/23/tech/google-study-90-percent-tech-jobs-ai",
+  "status": "ok",
+  "http_status": 200,
+  "classification": {
+    "page_type": "news_article",
+    "confidence": 0.86,
+    "signals": ["schema.org NewsArticle", "date in URL path", "og:type/schema article"],
+    "categories": ["Technology", "Jobs & Careers", "Business & Finance"]
+  },
+  "topics": [
+    {"topic": "ai", "score": 1.0},
+    {"topic": "tech", "score": 0.939},
+    {"topic": "google study", "score": 0.774},
+    {"topic": "software development", "score": 0.688}
+  ],
+  "metadata": {
+    "title": "Google says 90% of tech workers are now using AI at work | CNN Business",
+    "description": "The overwhelming majority of tech industry workers use artificial intelligence...",
+    "canonical": "https://www.cnn.com/2025/09/23/tech/google-study-90-percent-tech-jobs-ai",
+    "language": "en",
+    "published": "2025-09-23T14:00:10.082Z",
+    "schema_types": ["NewsArticle"],
+    "headings": {"h1": ["Google says 90% of tech workers are now using AI at work"]},
+    "word_count": 623
+  }
+}
+```
+
+### Status values
+
+| Status | Meaning |
+|---|---|
+| `ok` | Page fetched and analysed |
+| `blocked` | Site returned a captcha or anti-bot page; topics derived from the URL |
+| `timeout` | Site did not respond in time; topics derived from the URL |
+| `http_error` | Site returned a 4xx/5xx error |
+| `rejected` | URL failed validation (e.g. private IP, unsupported scheme) |
+| `error` | Other fetch failure (DNS, non-HTML content, too large) |
+
+## How It Works
+
+```
+URL ─► fetch.py ─► extract.py ─► topics.py ─► JSON response
+       validate     metadata      page type
+       + fetch      + body text   + topics
+```
+
+### 1. Fetching
+The URL is validated and its hostname resolved. Requests to non-public addresses are rejected. Redirects are followed manually so that each hop is validated again. Responses are limited to HTML, 15 MB and 10 seconds.
+
+### 2. Metadata extraction
+Standard meta tags, Open Graph, Twitter cards and JSON-LD are read from the document head. For the body, scripts, navigation, footers and common boilerplate elements (cookie banners, share buttons, related links) are removed. The text is then taken from `<article>` or `<main>`, falling back to the block with the most paragraph text.
+
+### 3. Page type classification
+A rule-based voting system. Structured data carries the most weight (schema.org `Product`, `NewsArticle`, `BlogPosting`), followed by URL and HTML signals such as `/dp/` paths, dates in the URL, add-to-cart buttons and `blog.` subdomains. The signals that fired are returned in the response.
+
+### 4. Topic extraction
+Weighted keyword scoring based on where each term appears:
+
+| Field | Weight |
+|---|---|
+| Title | 5.0 |
+| H1 | 4.0 |
+| Meta description | 3.0 |
+| URL slug | 2.5 |
+| H2/H3 | 2.0 |
+| Body | 1.0 |
+
+- Scores are log-scaled so long body text does not outweigh the title.
+- Two- and three-word phrases are included when they repeat in the content, and receive a bonus over single words.
+- Stopwords, the site's own name and fragments of higher-ranked phrases are removed.
+
+A rule-based approach was chosen over an ML model because it has no inference cost, is fast and produces explainable results. It also serves as a baseline for evaluating ML approaches later (see [design doc](docs/part2-design.md#7-next-steps-cost-reliability-performance-scale)).
+
+## Results on Test URLs
+
+Full output is available in [`samples/`](samples/).
+
+| URL | Status | Page type | Categories | Top topics |
+|---|---|---|---|---|
+| [Amazon – Cuisinart toaster](http://www.amazon.com/Cuisinart-CPT-122-Compact-2-Slice-Toaster/dp/B009GQ034C/) | `ok` | product | Home & Kitchen | removable crumb tray, toaster, shade setting, bread, bagel |
+| [CNN – Google AI study](https://www.cnn.com/2025/09/23/tech/google-study-90-percent-tech-jobs-ai) | `ok` | news_article | Technology, Jobs & Careers | ai, tech, google, google study, tech industry, software development |
+| [REI – Outdoors blog](http://blog.rei.com/camp/how-to-introduce-your-indoorsy-friend-to-the-outdoors/) | `timeout` | blog_post | Outdoors & Recreation | indoorsy friend, camp, outdoor *(from URL)* |
+
+**Note:** REI is protected by bot management and does not respond to automated clients. Amazon may also return a captcha, particularly to cloud IP addresses. In both cases the crawler reports the condition and returns URL-based topics. It does not attempt to bypass these protections.
+
+## Security
+
+| Control | Details |
+|---|---|
+| Scheme and port allowlist | Only `http`/`https` on ports 80, 443, 8080, 8443; credentials in URLs rejected |
+| SSRF protection | Hostnames resolved and rejected if any address is private, loopback, link-local (incl. `169.254.169.254`), reserved or multicast; catches encodings such as `http://2130706433/` |
+| Redirect validation | Every redirect target is re-validated before it is followed |
+| Resource limits | 15 MB response cap, connect/read timeouts, HTML content only, max 10 URLs per batch, max URL length 2048 |
+| XSS prevention | Web UI renders crawled content with `textContent` only |
+| Security headers | `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer` |
+| Container | Runs as a non-root user |
+
+**Known limitation:** a small DNS-rebinding window exists between validation and connection. In production, network-level egress controls (VPC firewall or egress proxy blocking private ranges) should be the primary control, with application checks as defence in depth.
+
+## Deployment
+
+### Google Cloud Run
+
+```bash
+gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
+
+gcloud run deploy page-crawler \
+  --source . \
+  --region asia-south1 \
+  --allow-unauthenticated \
+  --memory 512Mi \
+  --max-instances 3
+```
+
+Cloud Run builds the container from the Dockerfile and scales to zero when idle. `--max-instances` caps cost.
+
+### Docker (local)
+
+```bash
+docker build -t page-topic-crawler .
+docker run -p 8080:8080 page-topic-crawler
+```
+
+### Configuration
+
+| Variable | Default | Description |
+|---|---|---|
+| `PORT` | `8080` | Server port |
+| `CRAWLER_USER_AGENT` | Chrome-like UA | User-Agent header sent to sites |
+| `CRAWL_WORKERS` | `5` | Thread pool size for batch requests |
 
 ## Limitations
 
-- No JavaScript rendering. Pages that build their content client-side will
-  come back thin. A headless browser pool would fix that but costs 10-50x more
-  per page, so I'd only route pages there when the static HTML is clearly empty.
-- English only for topics (stopwords, plural stripping).
-- The category list is a hand-written seed list of 12 buckets, good enough
-  to sort pages but not a real taxonomy.
-- No robots.txt check in the single-URL API. It's on-demand and user
-  triggered. The bulk crawler in the design doc does check it.
+- **No JavaScript rendering**: client-side rendered pages return limited content.
+- **English only**: stopwords and stemming are English-specific.
+- **Fixed category list**: 12 hand-defined categories rather than a full taxonomy.
+- **No robots.txt check in the API**: the API is on-demand. The bulk crawler design includes robots.txt handling.
+
+## Design Documents
+
+| Document | Contents |
+|---|---|
+| [Part 2 – System Design](docs/part2-design.md) | Architecture for billions of URLs, storage, unified schema, SLOs/SLAs, monitoring, security, cost estimate |
+| [Part 3 – PoC & Release Plan](docs/part3-poc-plan.md) | PoC scope, work breakdown and estimates, blockers, evaluation criteria, release plan |
+
+All code was run and tested against the live test URLs, and the topic scoring was refined based on the results.
