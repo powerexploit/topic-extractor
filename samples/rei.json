@@ -1,0 +1,46 @@
+{
+  "url": "http://blog.rei.com/camp/how-to-introduce-your-indoorsy-friend-to-the-outdoors/",
+  "fetched_at": "2026-12-04T21:01:52+00:00",
+  "status": "timeout",
+  "error": "timed out fetching https://www.rei.com/blog/camp/how-to-introduce-your-indoorsy-friend-to-the-outdoors/",
+  "note": "no response in time (often a bot-protection tarpit); topics are derived from the URL only",
+  "classification": {
+    "page_type": "blog_post",
+    "confidence": 1.0,
+    "signals": [
+      "blog in URL",
+      "url only"
+    ],
+    "categories": [
+      "Outdoors & Recreation"
+    ]
+  },
+  "topics": [
+    {
+      "topic": "indoorsy friend",
+      "score": 1.0
+    },
+    {
+      "topic": "camp",
+      "score": 0.769
+    },
+    {
+      "topic": "introduce",
+      "score": 0.769
+    },
+    {
+      "topic": "outdoor",
+      "score": 0.769
+    }
+  ],
+  "metadata": {
+    "title": null,
+    "description": null,
+    "headings": {},
+    "body": "",
+    "schema_types": [],
+    "open_graph": {},
+    "word_count": 0
+  },
+  "total_ms": 10369
+}
