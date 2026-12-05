@@ -1,0 +1,139 @@
+{
+  "url": "http://www.amazon.com/Cuisinart-CPT-122-Compact-2-Slice-Toaster/dp/B009GQ034C/ref=sr_1_1?s=kitchen&ie=UTF8&qid=1431620315&sr=1-1&keywords=toaster",
+  "fetched_at": "2026-12-04T21:01:50+00:00",
+  "status": "ok",
+  "final_url": "https://www.amazon.com/Cuisinart-CPT-122-Compact-2-Slice-Toaster/dp/B009GQ034C/ref=sr_1_1?s=kitchen&ie=UTF8&qid=1431620315&sr=1-1&keywords=toaster",
+  "http_status": 200,
+  "fetch_ms": 452,
+  "redirects": [
+    "https://www.amazon.com/Cuisinart-CPT-122-Compact-2-Slice-Toaster/dp/B009GQ034C/ref=sr_1_1?s=kitchen&ie=UTF8&qid=1431620315&sr=1-1&keywords=toaster"
+  ],
+  "classification": {
+    "page_type": "product",
+    "confidence": 1.0,
+    "signals": [
+      "product-style URL",
+      "add-to-cart button",
+      "price in content"
+    ],
+    "categories": [
+      "Home & Kitchen",
+      "Business & Finance"
+    ]
+  },
+  "topics": [
+    {
+      "topic": "removable crumb tray",
+      "score": 1.0
+    },
+    {
+      "topic": "global recycled standard",
+      "score": 0.939
+    },
+    {
+      "topic": "toaster",
+      "score": 0.889
+    },
+    {
+      "topic": "shade setting",
+      "score": 0.839
+    },
+    {
+      "topic": "bread",
+      "score": 0.829
+    },
+    {
+      "topic": "bagel",
+      "score": 0.823
+    },
+    {
+      "topic": "compact plastic",
+      "score": 0.821
+    },
+    {
+      "topic": "plastic toaster",
+      "score": 0.821
+    },
+    {
+      "topic": "toaster slot",
+      "score": 0.821
+    },
+    {
+      "topic": "bagel bread",
+      "score": 0.821
+    }
+  ],
+  "metadata": {
+    "title": "Amazon.com: Cuisinart CPT-122 2-Slice Compact Plastic Toaster, Slots for Bagels & Bread, 7 Shade Settings, Cancel/Defrost/Reheat Functions, Removable Crumb Tray, Small Kitchen Appliance for Home & Office, White: Home & Kitchen",
+    "description": "Online Shopping for Kitchen Small Appliances from a great selection of Coffee Machines, Blenders, Juicers, Ovens, Specialty Appliances, & more at everyday low prices",
+    "keywords": null,
+    "canonical": "https://www.amazon.com/Cuisinart-CPT-122-2-Slice-Compact-Plastic/dp/B009GQ034C",
+    "robots": null,
+    "language": "en-us",
+    "author": null,
+    "published": null,
+    "open_graph": {},
+    "twitter": {},
+    "headings": {
+      "h1": [
+        "Cuisinart CPT-122 2-Slice Compact Plastic Toaster, Slots for Bagels & Bread, 7 Shade Settings, Cancel/Defrost/Reheat Functions, Removable Crumb Tray, Small Kitchen Appliance for Home & Office, White",
+        "About this item",
+        "Product information",
+        "Product summary presents key product information Keyboard shortcut shift + alt + opt + D",
+        "Product Summary: Cuisinart CPT-122 2-Slice Compact Plastic Toaster, Slots for Bagels & Bread, 7 Shade Settings, Cancel/Defrost/Reheat Functions, Removable Crumb Tray, Small Kitchen Appliance for Home & Office, White"
+      ],
+      "h2": [
+        "Skip to",
+        "Keyboard shortcuts",
+        "Similar items in new arrivals",
+        "Sustainability features",
+        "Global Recycled Standard",
+        "Global Recycled Standard",
+        "Global Recycled Standard",
+        "From the manufacturer",
+        "Product Videos",
+        "Where did you see a lower price?",
+        "Product Description",
+        "Product guides and documents",
+        "Safety and product resources",
+        "Top Brand: Cuisinart",
+        "Similar brands on Amazon",
+        "Customer reviews",
+        "Price",
+        "About this Item",
+        "Product Description",
+        "Newer Version Available"
+      ],
+      "h3": [
+        "Sorry, there was a problem.",
+        "Sorry, there was a problem.",
+        "Certification Body",
+        "Certification Number",
+        "Certification Body",
+        "Certification Number",
+        "Certification Body",
+        "Certification Number",
+        "Understated Elegance.",
+        "Toasting Technology Designed to Excite Your Taste Buds.",
+        "Versatility to Allow You To Toast in a Variety of Ways.",
+        "Warranty & Support",
+        "Feedback",
+        "Product Description",
+        "Brand Story",
+        "Safety documents",
+        "Customers say",
+        "Color",
+        "Size",
+        "Style"
+      ]
+    },
+    "schema_types": [],
+    "links": {
+      "internal": 197,
+      "external": 38
+    },
+    "images": 96,
+    "word_count": 1713
+  },
+  "total_ms": 2448
+}
