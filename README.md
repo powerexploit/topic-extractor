@@ -2,7 +2,7 @@
 
 A web crawler and API that takes a URL, extracts the page's metadata, classifies the page type and returns a ranked list of relevant topics.
 
-**Live demo:** `https://topic-extractor-443736410191.asia-south1.run.app`
+**Live demo:** `[https://topic-extractor-443736410191.asia-south1.run.app](https://topic-extractor-443736410191.asia-south1.run.app)`
 
 ## Table of Contents
 
