@@ -47,7 +47,7 @@ class BatchRequest(BaseModel):
     body: bool = True
 
 
-@app.get("/healthz")
+@app.get("/health")
 def healthz():
     return {"ok": True}
 
