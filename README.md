@@ -120,7 +120,7 @@ curl "http://localhost:8080/crawl?url=https://example.com&body=false"
 |---|---|---|
 | `GET` | `/crawl?url=<url>&body=<bool>` | Crawl a single URL. `body=false` omits the body text. |
 | `POST` | `/crawl` | Crawl up to 10 URLs. Body: `{"urls": ["..."], "body": false}` |
-| `GET` | `/healthz` | Health check |
+| `GET` | `/health` | Health check |
 | `GET` | `/docs` | Interactive OpenAPI documentation |
 
 ### Example response (abridged)
